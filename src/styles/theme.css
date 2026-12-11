@@ -1,0 +1,36 @@
+/* The dashboard's palette and type, so the docs match it. */
+:root {
+  --sl-font: "Archivo Variable", system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Dark */
+:root {
+  --sl-color-accent-low: #15323e;
+  --sl-color-accent: #3d97b5;
+  --sl-color-accent-high: #a9dcec;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #e3e8ee;
+  --sl-color-gray-2: #c4ccd5;
+  --sl-color-gray-3: #8e99a6;
+  --sl-color-gray-4: #5d6773;
+  --sl-color-gray-5: #2a313a;
+  --sl-color-gray-6: #171b21;
+  --sl-color-black: #101317;
+}
+
+/* Light */
+:root[data-theme="light"] {
+  --sl-color-accent-low: #dcedf2;
+  --sl-color-accent: #0f6e8c;
+  --sl-color-accent-high: #0a4b60;
+  --sl-color-white: #161b22;
+  --sl-color-gray-1: #161b22;
+  --sl-color-gray-2: #2e3640;
+  --sl-color-gray-3: #5d6773;
+  --sl-color-gray-4: #8e99a6;
+  --sl-color-gray-5: #d9dde3;
+  --sl-color-gray-6: #eef0f3;
+  --sl-color-gray-7: #f4f5f7;
+  --sl-color-black: #ffffff;
+}

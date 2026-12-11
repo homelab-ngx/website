@@ -1,0 +1,52 @@
+---
+title: Stack catalogue
+description: A selection of the stacks in the homelab-ngx marketplace, grouped by what they are for.
+---
+
+import { Aside, LinkButton } from "@astrojs/starlight/components";
+
+These stacks are in the [`homelab-ngx/marketplace`](https://github.com/homelab-ngx/marketplace),
+which the host searches on the Add Stack page. Each name links to the
+stack's repo, whose README has its setup notes. To see the complete list of
+apps, open the marketplace repo.
+
+<LinkButton href="https://github.com/homelab-ngx/marketplace" variant="secondary" icon="external">
+  See the complete list of apps
+</LinkButton>
+
+<Aside type="tip" title="Not in the list?">
+You can always define your own stack in Nix with just a few rows of code.
+See [Write your own stack](/docs/stacks/write-your-own/).
+</Aside>
+
+## Media
+
+- [Immich](https://github.com/homelab-ngx/stack-immich): a photo and video library with machine learning.
+- [Navidrome](https://github.com/homelab-ngx/stack-navidrome): a music server, with the deemix downloader for a shared library.
+- [Plex and Jellyfin](https://github.com/homelab-ngx/stack-plex-jellyfin): media servers, with WatchState play-state sync and Tautulli.
+- [Audiobookshelf](https://github.com/homelab-ngx/stack-audiobookshelf): audiobooks and podcasts.
+- [The arr apps](https://github.com/homelab-ngx/stack-arr): TV, movies and music, with indexers, subtitles, requests and Usenet.
+- [Pinchflat](https://github.com/homelab-ngx/stack-pinchflat): downloads YouTube channels and playlists.
+
+## Files and home
+
+- [Samba](https://github.com/homelab-ngx/stack-samba): SMB shares, found by Windows and macOS on the LAN.
+- [Nextcloud](https://github.com/homelab-ngx/stack-nextcloud): file sync, calendar and contacts.
+- [Syncthing](https://github.com/homelab-ngx/stack-syncthing): continuous file sync across your devices.
+- [Paperless-ngx](https://github.com/homelab-ngx/stack-paperless): documents with OCR.
+- [Mealie](https://github.com/homelab-ngx/stack-mealie): recipes and meal plans.
+- [Actual Budget](https://github.com/homelab-ngx/stack-actual): envelope budgeting, with its sync server.
+
+## Sign-in and security
+
+- [Authelia](https://github.com/homelab-ngx/stack-authelia): an OpenID Connect provider. Its README shows how to add a client for another stack.
+- [Pocket ID](https://github.com/homelab-ngx/stack-pocket-id): an OpenID Connect provider that signs in with passkeys.
+- [Vaultwarden](https://github.com/homelab-ngx/stack-vaultwarden): a password manager server for Bitwarden clients.
+- [AdGuard Home](https://github.com/homelab-ngx/stack-adguard-home): a DNS server that blocks ads and trackers for the whole network.
+
+## Monitoring and tools
+
+- [Uptime Kuma](https://github.com/homelab-ngx/stack-uptime-kuma): watches websites, ports and hosts.
+- [ntfy](https://github.com/homelab-ngx/stack-ntfy): push notifications over HTTP.
+- [Homepage](https://github.com/homelab-ngx/stack-homepage): a start page with service widgets.
+- [Gitea](https://github.com/homelab-ngx/stack-gitea): a Git server over HTTP and SSH.

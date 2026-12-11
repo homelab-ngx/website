@@ -1,11 +1,8 @@
 /dist
-/dist-subdomains
-/.seite/docs/
-/.seite/dev.json
-/.seite/cache/
-/.seite/upgrade-brief.md
+/.astro
+/node_modules
 
-# Agent files: seite writes them, and no org repo tracks them.
+# Agent files: the Astro template writes them, and no org repo tracks them.
 /AGENTS.md
 /CLAUDE.md
 /.claude/
