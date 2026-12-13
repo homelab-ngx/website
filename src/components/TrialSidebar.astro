@@ -1,0 +1,15 @@
+---
+import DefaultSidebar from '@astrojs/starlight/components/Sidebar.astro';
+const trial = Astro.url.pathname.startsWith('/docs2/');
+const sections = [
+  { heading: 'Getting started', links: [['Overview', '/docs2/'], ['Install', '/docs2/install/']] },
+  { heading: 'Stacks', links: [['Add a stack', '/docs2/stacks/add/'], ['Stack catalogue', '/docs2/stacks/catalogue/'], ['Write your own stack', '/docs2/stacks/write-your-own/']] },
+  { links: [['Storage', '/docs2/storage/'], ['Backups', '/docs2/backups/'], ['Updates', '/docs2/updates/'], ['Reference', '/docs2/reference/']] },
+];
+---
+{trial ? <nav aria-label="Documentation" style="padding: 1rem var(--sl-nav-pad-x)">
+  {sections.map((section) => <section>
+    {section.heading && <p style="margin: 0.75rem 0"><strong>{section.heading}</strong></p>}
+    <ul style="list-style: none; padding: 0; margin: 0">{section.links.map(([label, href]) => <li><a style="display: block; padding: 0.35rem 0.5rem; color: var(--sl-color-text); text-decoration: none" href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a></li>)}</ul>
+  </section>)}
+</nav> : <DefaultSidebar />}

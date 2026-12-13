@@ -1,0 +1,4 @@
+---
+import DefaultSearch from '@astrojs/starlight/components/Search.astro';
+---
+{!Astro.url.pathname.startsWith('/docs2/') && <DefaultSearch {...Astro.props} />}

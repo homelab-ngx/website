@@ -1,12 +1,14 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import sitemap from "@astrojs/sitemap";
 import starlightLinksValidator from "starlight-links-validator";
 
 export default defineConfig({
   site: "https://homelab-ngx.com",
   trailingSlash: "always",
   integrations: [
+    sitemap({ filter: (page) => !new URL(page).pathname.startsWith("/docs2/") }),
     starlight({
       title: "homelab-ngx",
       description:
@@ -23,6 +25,7 @@ export default defineConfig({
         "./src/styles/theme.css",
       ],
       plugins: [starlightLinksValidator()],
+      components: { Sidebar: "./src/components/TrialSidebar.astro", Search: "./src/components/TrialSearch.astro", SiteTitle: "./src/components/TrialTitle.astro" },
       sidebar: [
         {
           label: "Getting started",

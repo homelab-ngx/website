@@ -1,0 +1,4 @@
+---
+import DefaultSiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+---
+{Astro.url.pathname.startsWith('/docs2/') ? <a href="/docs2/">homelab-ngx</a> : <DefaultSiteTitle />}
