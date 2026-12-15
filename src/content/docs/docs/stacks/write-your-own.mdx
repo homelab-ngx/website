@@ -8,27 +8,27 @@ import flake from "../../../../../examples/minimal-stack/flake.nix?raw";
 import stack from "../../../../../examples/minimal-stack/stack.nix?raw";
 import manifest from "../../../../../examples/minimal-stack/homelab-stack.json?raw";
 
-A stack is a git repo with three files. Any service with a NixOS module in
-nixpkgs takes a few lines of Nix. This one runs Uptime Kuma and serves it at
-`uptime.<your domain>`.
+A Stack is a git repo with three files. Any service with a NixOS module in
+nixpkgs takes a few lines of Nix. This example runs Uptime Kuma. It serves
+the app at `uptime.<your domain>`.
 
 `flake.nix` hands the host one NixOS module. The host builds it on its own
-base module, with the nixpkgs the manifest names:
+base module. It uses the nixpkgs that the manifest names:
 
 <Code code={flake} lang="nix" title="flake.nix" />
 
 `stack.nix` is ordinary NixOS configuration. The service listens on
-`0.0.0.0`, so Caddy on the host can reach it on the stack's address:
+`0.0.0.0`. Caddy on the host can reach it at the stack's address:
 
 <Code code={stack} lang="nix" title="stack.nix" />
 
 `homelab-stack.json` is the manifest. It names the stack and the nixpkgs
-channel, and asks for one grant: the route `uptime`, to port 3001.
+channel. It asks for one grant: the route `uptime`, to port 3001.
 
 <Code code={manifest} lang="json" title="homelab-stack.json" />
 
-Push the repo and add it by URL on the Add Stack page. The host builds it,
-shows the route to approve, and starts it.
+Push the repo. Add it by URL on the Add Stack page. The host builds it.
+It shows the route for you to approve. Then it starts the stack.
 
 ## What a stack can add
 
@@ -45,7 +45,7 @@ The manifest can also declare:
 The full format is in [Stack manifest](/docs/reference/), and
 [`stack-uptime-kuma`](https://github.com/homelab-ngx/stack-uptime-kuma) is
 this example grown into a full stack, with a database dump for backups.
-The [marketplace stacks](/docs/stacks/catalogue/) are more examples.
+The stacks in the [marketplace stacks](/docs/stacks/catalogue/) are more examples.
 
 `homelab stacks fmt` on the host formats a manifest and sets its
 `"version"` to the lowest one that has every field it uses.

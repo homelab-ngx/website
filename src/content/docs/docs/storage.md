@@ -3,81 +3,91 @@ title: Storage
 description: bcachefs Pools and Caches, the app-data directory, health checks, and moving a stack by hand.
 ---
 
-The host keeps its data on bcachefs arrays. An array is one bcachefs
-filesystem, on one or more disks or partitions, and has one of two roles:
+The host stores its data on bcachefs arrays, and each array is one
+bcachefs filesystem. An array can use one or more disks or partitions.
+Each array has one of two roles:
 
 - a **Pool** holds bulk storage: media, photos, documents;
 - a **Cache** holds the state of stacks, on an SSD or NVMe.
 
-The role sets an array's defaults and where the Storage page lists it. It
-restricts nothing: a stack's state can live on a Pool, and a path variable
-can point into a Cache.
+The role sets an array's defaults and also where the Storage page lists
+the array. The role does not restrict how the operator uses the array,
+so stack state can live on a Pool. A path variable can point into a
+Cache.
 
-The system disk holds the OS Image and `/var`. Boot, SSH, Tailscale and the
-dashboard need only the system disk, so a broken array stops the stacks on
-it and nothing else.
+The system disk holds the OS Image and `/var`. Boot, SSH, Tailscale, and
+the dashboard need only the system disk, so a broken array stops only
+the stacks on that array. The other functions do not stop.
 
 ## bcachefs in the OS Image
 
-bcachefs is not in the mainline Linux kernel. The OS Image builds it as an
-out-of-tree module, from the `bcachefs-dkms` package, against the OS
-Image's one kernel, and ships it with `bcachefs-tools`. The OS Image build
-fails when the module is missing for that kernel, so a release never ships
-a kernel without it. A new bcachefs version reaches the host with the next
-OS Image.
+bcachefs is not in the mainline Linux kernel, so the OS Image builds it
+as an out-of-tree module. The build uses the `bcachefs-dkms` package
+and the one kernel in the OS Image. The OS Image also includes
+`bcachefs-tools`. The OS Image build fails if the module is missing for
+that kernel. A release therefore does not ship a kernel without the
+module. A new bcachefs version reaches the host with the next OS Image.
 
 ## Caches and Pools
 
-Make one on the Storage page, or with `homelab storage create --role cache`
-or `--role pool`. Only bcachefs makes an array.
+Operators make an array on the Storage page, or with
+`homelab storage create --role cache` or `--role pool`. Only bcachefs
+makes an array.
 
-A member is a whole disk or a partition that isn't mounted. On the system
-disk, the ESP, the root and verity slots and `/var` are never offered. A
-disk or partition that holds a filesystem is erased only after you type the
-array's label.
+A member is a whole disk or a partition that is not mounted. On the
+system disk, the host never offers the ESP, the root and verity slots,
+or `/var`. The host erases a disk or partition that holds a filesystem
+only after the operator types the array label.
 
-A Cache keeps 1 copy of each file. A Pool keeps 2 on two or more disks, and
-1 on a single disk. You can change the number when you make it. Every array
-is made with lz4 compression. A Pool with SSDs and HDDs writes new data to
-its SSDs, the fast disks, and moves it to its HDDs, the storage disks.
+A Cache keeps 1 copy of each file. A Pool keeps 2 copies on two or more
+disks, and 1 copy on a single disk. Operators can change the number of
+copies when they create the array. The host makes every array with lz4
+compression. A Pool with SSDs and HDDs writes new data to its SSDs, the
+fast disks. It then moves the data to its HDDs, the storage disks.
 
-An HDD in a Cache and a Pool with 1 copy get a warning, and are not
-refused. With 1 copy, a failed disk loses the array, and its backups are
-what you restore from.
+An HDD in a Cache and a Pool with 1 copy each receive a warning from
+the host. The host does not refuse either configuration. With 1 copy, a
+disk failure loses the whole array. Operators restore the array from
+its backups.
 
-### Mount points and labels
+### Mount paths and labels
 
-An array's mount point comes from its role and the lowest free number:
-`/pool`, `/pool2` … `/pool9`, and `/cache`, `/cache2` … `/cache9`. It never
-changes. The OS Image ships these 18 directories on its read-only root, so a
-tenth array of a role is refused (`no_mount_point`). While an array is not
-mounted, its directory is on the read-only root, and nothing can write there.
+An array mount path comes from its role and the lowest free number:
+`/pool`, `/pool2` … `/pool9`, and `/cache`, `/cache2` … `/cache9`. The
+mount path never changes, and the OS Image includes these 18 directories
+on its read-only root. The host refuses a tenth array of a role with
+`no_mount_point`. While an array is not mounted, its directory sits on
+the read-only root, and nothing can write to that directory.
 
-Each array also has a label, "Pool", "Pool 2" or "Cache" unless you give
-one. The label is for display only and can be changed at any time
-(`homelab storage rename <array> <label>`). Path variables, backups and
-the file browser use the mount point.
+Each array also has a label, "Pool", "Pool 2" or "Cache" unless the
+operator gives one. The label is for display only, and operators can
+change it at any time (`homelab storage rename <array> <label>`). Path
+variables, backups, and the file browser use the mount path.
 
-The daemon mounts an array itself, by its filesystem UUID, so a disk that
-changes its device name doesn't matter. systemd can't mount a bcachefs that
-spans several disks, so arrays are not in fstab.
+The daemon mounts an array by its filesystem UUID, so a change to a
+disk device name does not affect the mount. systemd cannot mount a
+bcachefs filesystem that spans several disks, so arrays do not appear
+in fstab.
 
-A host from before roles had pools at `/var/mnt/<name>`. The update gave
-each one the role Pool and the next mount path, in the order they were made,
-and kept the old name as its label. Stored paths under `/var/mnt/<name>/`
-were rewritten to the new path, and `/var/mnt/<name>` is left as a symlink to
-it.
+A host from before roles had pools at `/var/mnt/<name>`. The update
+gave each such pool the role Pool and the next mount path, in the order
+the operator made the pools. The update also kept the old name as the
+label for each pool. The host rewrote stored paths under
+`/var/mnt/<name>/` to the new path. The host leaves `/var/mnt/<name>`
+as a symlink to the new path.
 
 ### Importing a bcachefs
 
 The Storage page finds a bcachefs that no array records, on a disk or a
-partition, and offers **Import** before **Erase**. On the command line,
-`homelab storage status` lists it and `homelab storage import <uuid>
---role cache|pool` imports it.
+partition. The page offers **Import** before **Erase** for that
+filesystem. On the command line, `homelab storage status` lists the
+filesystem. The command `homelab storage import <uuid> --role
+cache|pool` imports it.
 
-You pick the role and the label. The filesystem keeps its own settings:
-copies, compression, targets, disk labels, subvolumes and data. It gets the
-next mount path of its role.
+Operators pick the role and the label, and the filesystem keeps its
+own settings: copies, compression, targets, disk labels, subvolumes,
+and data. The import gives it the next mount path
+for its role.
 
 - A filesystem on several disks is imported only when all its members are
   present. A missing one is named, and nothing is mounted.
@@ -86,91 +96,109 @@ next mount path of its role.
 
 ### Encryption
 
-Encrypted arrays are not supported yet. The host can't unlock a bcachefs
-from a TPM or over the network, and a passphrase at boot would stop an
-unattended host. Import refuses an encrypted bcachefs.
+The host does not support encrypted arrays yet, because the host
+cannot unlock a bcachefs from a TPM or over the network. A passphrase at boot would
+stop an unattended host. Import therefore refuses an encrypted
+bcachefs.
 
 ### Partitions
 
-A partition with another filesystem (ext4, xfs, btrfs, zfs) can be mounted
-at `/var/mnt/<name>` from the Storage page's Advanced section, or with
-`homelab storage partition-mount <device|uuid> [name]`. It shows in the file
-browser. It is for copying files in a terminal and for restores from the
-command line.
+Operators can mount a partition with another filesystem (ext4, xfs,
+btrfs, zfs) at `/var/mnt/<name>`. The Storage page Advanced section
+offers that mount point. The command `homelab storage partition-mount
+<device|uuid> [name]` offers the same mount. The partition shows in
+the file browser, and operators use it for copying files in a terminal
+and for restores from the command line.
 
-It never holds a stack's data. It can't be a member of an array while it
-holds that filesystem, and it can't be the app-data directory. A path variable
-can't point into it. A path variable that already pointed there keeps
-working, and raises the warning `stack-path-on-partition:<stack>` until you
-change it.
+A partition mount never holds stack data. The partition cannot be a
+member of an array while it holds that other filesystem. The partition
+also cannot be the app-data directory, and a path variable cannot
+point into the partition. A path variable that already pointed there keeps
+working, but raises `stack-path-on-partition:<stack>` until the
+operator changes it.
 
 ## The app-data directory
 
-A stack's state is its whole directory: `root/` (the container's tree, its
-`/var/lib` and its journal), `variables.age` and `net/`. The app-data
-directory is where new stacks keep it, one bcachefs subvolume per stack:
+A stack state occupies its whole directory: `root/`, `variables.age`,
+and `net/`. The `root/` directory holds the container tree, its
+`/var/lib`, and its journal. New stacks keep their state in the
+app-data directory. Each stack has one bcachefs subvolume:
 
 ```
 /cache/appdata/            a plain directory
 /cache/appdata/<stack>/    a subvolume: root/, variables.age, net/
 ```
 
-The installer sets it by default. When at least 64 GiB of the system disk
-is left after a 128 GiB `/var`, its plan step offers **Split the System
-Disk**, which is picked first. The rest of the disk becomes a partition
-that the daemon formats as a Cache labeled "Cache" at its first start. It
-mounts it at `/cache` and sets the directory to `/cache/appdata` before any
-stack starts. **Keep Everything on the System** gives `/var` the whole disk,
-as before. If the first-start step fails, app data stays on `/var` and
-`appdata-on-system` names the error.
+The installer sets the app-data directory by default. The plan step
+offers **Split the System Disk** if at least 64 GiB of the system disk
+remains after a 128 GiB `/var`. The installer selects this option
+first. The installer makes the rest of the disk a partition. At its
+first start, the daemon formats the partition as a Cache labeled
+"Cache". The daemon mounts the Cache at `/cache`. The daemon sets the
+directory to `/cache/appdata` before any stack starts. **Keep
+Everything on the System** gives `/var` the whole disk, as before. If
+the first-start step fails, app data stays on `/var`. The error
+`appdata-on-system` names that failure.
 
-On a host without the split, set it on the Storage page with **Set Up**, or
-with `homelab storage appdata set <array> [directory]`. The directory
-defaults to `appdata`. Set Up suggests a Cache, then a Pool when there is no
-Cache.
+On a host without the split, operators set the directory on the
+Storage page with **Set Up**. Operators can also use
+`homelab storage appdata set <array> [directory]`. The directory
+defaults to `appdata`. Set Up suggests a Cache first. If no Cache
+exists, Set Up suggests a Pool.
 
-The directory applies to stacks added after it is set. A stack added before
-keeps its state in `/var/lib/homelab/appdata/stacks/<stack>` until you
-move it by hand (see [Moving a stack](#moving-a-stack)). While any stack is
-there, the host raises the informational problem `appdata-on-system`, and
-the Storage page counts those stacks.
+The app-data directory applies only to stacks that operators add after
+they set it. A stack that operators add before that point keeps its
+state in `/var/lib/homelab/appdata/stacks/<stack>`. That state stays
+there until the operator moves it by hand (see [Moving a
+stack](#moving-a-stack)). While any stack state remains there, the
+host raises the informational problem `appdata-on-system`. The Storage
+page also counts those stacks.
 
 ### How the daemon finds a stack's state
 
-The daemon doesn't record where a stack's state is. Each time it needs it,
-it looks in two places and takes the first that exists:
+The daemon does not record where a stack's state is. Each time it
+needs the state, it looks in two places. It takes the first that
+exists:
 
 1. `/<app-data directory>/<stack>`, such as `/cache/appdata/immich`;
 2. `/var/lib/homelab/appdata/stacks/<stack>`.
 
-Only the stack's exact name matches, so a copy renamed to `<stack>.old` is
-never used. `homelab stacks show <stack>` prints the path it found.
+Only the stack's exact name matches. The daemon does not use a copy that
+operators rename to `<stack>.old`. The command
+`homelab stacks show <stack>` prints the path the daemon found.
 
-State is made only when a stack is added. A stack whose state is found
-nowhere doesn't start and raises `stack-state-missing:<stack>`. It is never
-given a new, empty directory.
+The host makes state only when the operator adds a stack. If the
+daemon cannot find the state, the stack does not start, and the daemon
+raises `stack-state-missing:<stack>` for that stack. The host does not
+give the stack a new, empty directory.
 
 ### When the array is missing or read-only
 
-A stack whose state is on an array that didn't mount at boot waits, and
-shows **Waiting for `<array>`**. When the array mounts later, the waiting
-stacks that have Autostart enabled start. Stacks on `/var` and on other
-arrays start as usual.
+A stack waits if its state is on an array that did not mount at boot.
+The stack shows **Waiting for `<array>`** while it waits. When the
+array mounts later, waiting stacks with Autostart enabled start.
+Stacks on `/var` and on other arrays start as usual.
 
-When an array goes read-only after an error, the daemon stops the stacks
-whose state is on it and raises `storage-readonly:<array>`. It doesn't
-remount. Fix the filesystem, then start the stacks.
+When an array becomes read-only after an error, the daemon stops the
+stacks with state on that array. The daemon raises
+`storage-readonly:<array>` for the array. The daemon does not remount
+the array. Operators fix the filesystem first, then start the stacks
+again.
 
-While a stack's state can't be read, a call that needs `variables.age` or
-`root/` answers `storage_unavailable`.
+While the daemon cannot read a stack state, a call that needs
+`variables.age` or `root/` answers `storage_unavailable`.
 
-The daemon also checks every array's health, every 6 hours by default and
-at once when a mount changes. It raises `storage-missing`,
-`storage-readonly`, `storage-degraded`, `storage-errors`, `storage-io` and
-`storage-full` (a warning at 90 %, an error at 97 %), each also a notification. Settings › Storage sets how often it checks, from
-1 to 24 hours, and how long an error or I/O warning stays after its counter
-last rose, 1 day by default. A check reads every array's superblock, which
-can wake a sleeping disk.
+The daemon also checks the health of every array, by default
+every 6 hours. The daemon also checks at once when a
+mount changes. The daemon can raise `storage-missing`,
+`storage-readonly`, `storage-degraded`, `storage-errors`,
+`storage-io`, and `storage-full`. Each problem also sends a
+notification to the operator, and `storage-full` warns at 90 % and
+reports an error at 97 %. Settings › Storage sets how often the daemon checks,
+from 1 to 24 hours. Settings › Storage also sets how long an error or
+I/O warning stays after its counter last rose. The default retention
+is 1 day. A check reads the superblock of every array, and a check can wake
+a sleeping disk.
 
 ### Where app data can live
 
@@ -185,9 +213,10 @@ Backups are in [Backups](/docs/backups/).
 
 ## Moving a stack
 
-The product doesn't move a stack's state. You move it by hand, over SSH as
-root, and the daemon finds it at its new place. These steps move `immich`
-from `/var` to the app-data directory `/cache/appdata`:
+The product does not move a stack state. Operators move the state by
+hand over SSH as root. The daemon then finds the state at its new
+place. These steps move `immich` from `/var` to the app-data directory
+`/cache/appdata`:
 
 1. Stop the stack: `homelab stacks stop immich`.
 2. Make its subvolume: `bcachefs subvolume create /cache/appdata/immich`.
@@ -197,38 +226,41 @@ from `/var` to the app-data directory `/cache/appdata`:
    rsync -aHAX --numeric-ids /var/lib/homelab/appdata/stacks/immich/ /cache/appdata/immich/
    ```
 
-4. Rename the old copy, so it can't be used by mistake if the new one is
-   lost: `mv /var/lib/homelab/appdata/stacks/immich
+4. Rename the old copy, so it cannot be used by mistake if the new one
+   is lost: `mv /var/lib/homelab/appdata/stacks/immich
    /var/lib/homelab/appdata/stacks/immich.old`.
 5. Start the stack with `homelab stacks start immich` and check it.
    `homelab stacks show immich` prints the new path.
 6. Keep `immich.old` until the stack has run well and a backup has read
    it. Then delete it.
 
-To undo it, stop the stack, rename `/cache/appdata/immich` to
-`immich.new`, rename `immich.old` back to `immich`, and start the stack.
+To undo the move, stop the stack first. Rename `/cache/appdata/immich`
+to `immich.new`. Rename `immich.old` back to `immich`. Start the stack
+again.
 
-Make the target with `bcachefs subvolume create`, not `mkdir`. A stack in a
-plain directory still runs, but its backup snapshots the whole subvolume
-that holds the directory.
+Operators make the target with `bcachefs subvolume create`, not
+`mkdir`. A stack in a plain directory still runs. Its backup snapshots
+the whole subvolume that holds the directory.
 
 ### Changing the app-data directory
 
-The daemon only looks in the current app-data directory, so moving a stack
-to another array means changing the directory for every stack in it. While
-any stack has its state in the current directory, changing it is refused
-(`appdata_in_use`, naming those stacks). To change it from
-`/cache/appdata` to `/cache2/appdata`:
+The daemon looks only in the current app-data directory for stack
+state. Operators must therefore change the directory for every stack
+before a move to another array. While any stack has state in the
+current directory, the host refuses the change. The host raises
+`appdata_in_use` and names those stacks. To change from
+`/cache/appdata` to `/cache2/appdata`, operators follow these steps:
 
 1. Stop every stack in `/cache/appdata`.
-2. Make each one's subvolume in `/cache2/appdata`, and copy it with the
-   rsync line above.
+2. Make each stack's subvolume in `/cache2/appdata`. Copy its state with
+   the rsync line above.
 3. Rename the old directory: `mv /cache/appdata /cache/appdata.old`. The
    stacks now raise `stack-state-missing` until the next step.
 4. Change the setting: `homelab storage appdata set /cache2`.
-5. Start the stacks and check them.
+5. Start the stacks. Check them.
 6. Keep `/cache/appdata.old` until a backup has read the new copies.
 
-To undo it before you delete anything, stop the stacks and rename
-`/cache2/appdata` to `appdata.new`. Then rename `/cache/appdata.old` back,
-set the directory to `/cache` again, and start the stacks.
+To undo the change before deleting anything, stop the stacks first.
+Rename `/cache2/appdata` to `appdata.new`. Rename
+`/cache/appdata.old` back to the old name. Set the directory to
+`/cache` again. Start the stacks again.
