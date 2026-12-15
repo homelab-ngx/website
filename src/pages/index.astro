@@ -64,7 +64,7 @@ const description =
       <a href={demo}>Demo</a>
       <a href={repo}>GitHub</a>
     </nav>
-    <a class="btn btn-primary nav-cta" href="#install">Download</a>
+    <a class="btn btn-primary nav-cta" href="#install">Try now</a>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="top">☰</button>
   </div>
 </header>
@@ -146,9 +146,8 @@ const description =
   <div class="feature">
     <div class="text">
       <p class="eyebrow">Monitoring</p>
-      <h2>See what needs you</h2>
-      <p>The Overview shows problems and pending work first. Every array is checked every 6 hours, each stack keeps its logs, and notifications go out through ntfy or a webhook.</p>
-      <a class="more" href="/docs/storage/#when-the-array-is-missing-or-read-only">Read about health checks →</a>
+      <h2>Plain and simple stats</h2>
+      <p>The Overview shows real-time stats for the server and what each stack consumes. Set up push notifications via ntfy.sh for what really matters.</p>
     </div>
     <div class="pic"><Shot light={overviewLight} dark={overviewDark} alt="The overview page with a problem waiting" /></div>
   </div>
@@ -181,11 +180,11 @@ const description =
 <section id="install">
   <div class="wrap">
     <p class="eyebrow">Install</p>
-    <h2>Install from a browser</h2>
+    <h2>Headless install</h2>
     <div class="steps">
-      <div class="step-card"><div class="n">01</div><h3>Write the installer</h3><p>Download it and write it to a USB stick of 8 GB or more.</p></div>
-      <div class="step-card"><div class="n">02</div><h3>Boot the server</h3><p>Boot from the stick and open the address its console prints, from another device.</p></div>
-      <div class="step-card"><div class="n">03</div><h3>Install</h3><p>Pick a disk, set the host name and network, install and reboot. Then open <code>&lt;hostname&gt;.local</code>.</p></div>
+      <div class="step-card"><div class="n">01</div><h3>Write the image</h3><p>Download the image and write it to a USB stick of 8 GB or more.</p></div>
+      <div class="step-card"><div class="n">02</div><h3>Boot the USB stick</h3><p>Boot from the stick and open the address its console prints, from another device.</p></div>
+      <div class="step-card"><div class="n">03</div><h3>Complete install via browser</h3><p>Pick a disk, set the host name and network, install and reboot. Then open <code>&lt;hostname&gt;.local</code>.</p></div>
     </div>
     <div class="cta left"><a class="btn btn-primary" href={installer}>Download the installer</a><a class="btn btn-ghost" href="/docs/install/">Read the install guide</a></div>
     <p class="req">x86_64 with UEFI, Secure Boot off · a 64 GB disk · 4 GB of RAM</p>
