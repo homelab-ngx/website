@@ -11,8 +11,8 @@ description: What the host needs, how to install homelab-ngx from a USB stick, a
 - A wired network with DHCP for the install. No Wi-Fi.
 - Intel or AMD graphics. No Nvidia.
 
-The image has drivers for NVMe, SATA, USB and eMMC disks and for common RAID
-and SAS controllers. The image check boots virtio, USB, VMware SCSI and
+The OS Image has drivers for NVMe, SATA, USB and eMMC disks and for common
+RAID and SAS controllers. The image check boots virtio, USB, VMware SCSI and
 MegaRAID disks in a VM; the rest are untested.
 
 ## Install
@@ -23,11 +23,11 @@ MegaRAID disks in a VM; the rest are untested.
    another device.
 4. Pick a disk, set the host name, time zone, SSH keys and network, then
    install.
-5. Restart. Open `<hostname>.local` and set the dashboard's password.
+5. Reboot. Open `<hostname>.local` and set the dashboard's password.
 
 When at least 64 GiB of the disk is left after the system, step 4 offers to
 split it into the system and a Cache for app data. See
-[the app-data folder](/docs/storage/#the-app-data-folder).
+[the app-data directory](/docs/storage/#the-app-data-directory).
 
 On Linux, step 2 with the stick at `/dev/sdX`:
 
@@ -35,7 +35,7 @@ On Linux, step 2 with the stick at `/dev/sdX`:
 sudo dd if=homelab-ngx_VERSION.img of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
-The host's own screen and keyboard give a root shell without a login. Root
+The host's own screen and keyboard give a root shell without signing in. Root
 has no password, and SSH takes keys only: without a key there is no remote
 shell. `homelab auth reset` on the host removes a forgotten dashboard
 password.

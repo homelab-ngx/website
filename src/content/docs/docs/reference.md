@@ -6,7 +6,7 @@ description: The stack manifest and marketplace formats, and their JSON Schemas.
 ## Stack manifest
 
 Each stack has a `homelab-stack.json` that declares its services, grants,
-variables, backup folders and health check. The format and its
+variables, backup directories and health check. The format and its
 compatibility promise are in
 [`docs/manifest.md`](https://github.com/homelab-ngx/homelab-ngx/blob/main/docs/manifest.md)
 in the product repo.

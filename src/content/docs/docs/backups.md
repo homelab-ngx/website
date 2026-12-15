@@ -3,23 +3,23 @@ title: Backups
 description: What a backup run reads, the recovery kit, and restoring stacks onto a new or a running server.
 ---
 
-A backup copies stacks and folders to its destinations on a schedule. A
+A backup copies stacks and directories to its destinations on a schedule. A
 restic destination keeps encrypted snapshots that the dashboard can browse
-and restore. An S3 destination is a plain mirror of the data folders and
+and restore. An S3 destination is a plain mirror of the data directories and
 cannot be restored from the dashboard. A stack's manifest recommends the
-folders worth copying, and can name a prepare unit that dumps its databases
-first.
+directories worth copying, and can name a prepare unit that dumps its
+databases first.
 
 ## What a run reads
 
 1. The prepare units of the stacks in the backup run, so the dumps are
    fresh.
-2. The daemon snapshots, read-only, each subvolume that holds a folder on
+2. The daemon snapshots, read-only, each subvolume that holds a directory on
    a Cache or a Pool, and each subvolume nested under one.
 3. The copy reads the snapshots. restic stores each stack as one snapshot
    with the same paths on every server: `/homelab/stack.json` (the stack's
-   source, commit, variables and folder map) and `/stack/<folder>/`. A
-   custom path keeps its own path. Folders on `/var` are read live.
+   source, commit, variables and directory map) and `/stack/<directory>/`. A
+   custom directory keeps its own path. Directories on `/var` are read live.
 4. When the run ends, in any way, the daemon deletes its snapshots.
 
 Each snapshot is consistent on its own, as after a power cut. A database
@@ -36,7 +36,7 @@ A stack whose state is on `/var` gets no snapshot. See
 ## The recovery kit
 
 Adding a new restic destination makes a recovery kit: a text file with the
-repository, the password and the logins for the storage behind it. Type a
+repository, the password and the credentials for the storage behind it. Type a
 password when you add the destination, or leave the field empty and the
 server makes one (32 random bytes). A typed password has 12 to 128
 characters, from letters, digits and `- _ . + = @ % : , /`, so the kit can
@@ -58,7 +58,7 @@ use *Show Recovery Kit* on the destination or `homelab backup dest reveal <desti
 
 The kit is the only thing a new server needs to read the backup. Without
 the password the backup can't be read by anyone, and there is no reset.
-Lost logins for the storage can be made again in the storage provider's
+Lost credentials for the storage can be made again in the storage provider's
 account; the password can't.
 
 ### Changing the password
@@ -82,24 +82,26 @@ key removed this way no longer opens the repository, from any kit.
 This is the same after a lost disk, on a new machine, or to move to other
 hardware.
 
-1. Install homelab-ngx and create the storage pools the stacks will go on.
+1. Install homelab-ngx and create the arrays (Pools or Caches) the stacks
+   will go on.
 2. On the Overview, a server with no stacks and no destinations shows
    *Restore from a Backup*. It opens *Add Destination* with *Existing Backup*
    chosen (on a server that already has some, use *Add Destination* on the
-   Backups page). Fill in the repository, password and logins from the kit,
-   or use *Load Recovery Kit*. The form shows what the repository holds: per
-   server, its name, number of stacks, last backup and core version.
+   Backups page). Fill in the repository, password and credentials from the
+   kit, or use *Load Recovery Kit*. The form shows what the repository holds:
+   per server, its name, number of stacks, last backup and Live Extension
+   Version.
 3. Open the destination and pick the old server. To bring back its backups,
    notification channels, host settings, arrays and stack SSH deploy keys,
-   restore its server settings first. The deploy keys let stacks from
+   restore its Server Settings first. The deploy keys let stacks from
    private repositories install.
 4. Pick the stacks, or all of them, each at its latest snapshot or at an
    earlier one. Each stack is installed at the backup's commit, with its
-   variables, and its folders are restored before it first starts. The
-   folder list shows each folder's size and where it goes; change a target
-   or skip a folder, such as a large media library that is still on disk.
-   Stacks are restored one at a time, and a stack that fails doesn't stop
-   the rest.
+   variables, and its directories are restored before it first starts. The
+   directory list shows each directory's size and where it goes; change a
+   target or skip a directory, such as a large media library that is still
+   on disk. Stacks are restored one at a time, and a stack that fails
+   doesn't stop the rest.
 
 The same from the command line:
 
@@ -112,8 +114,8 @@ homelab backup restore --server <server> --all offsite
 
 `homelab backup browse <destination> [server] [stack]` lists the servers,
 their stacks and a stack's snapshots, and gives the snapshot ids the other
-commands take. `homelab backup restore --plan` shows the folder list without
-restoring anything.
+commands take. `homelab backup restore --plan` shows the directory list
+without restoring anything.
 
 The new server gets an id of its own and doesn't take over the old one's,
 even when it restores its settings. Its backups go to the same repository
@@ -124,29 +126,29 @@ per repository](#one-live-server-per-repository).
 
 Open the stack's snapshot on the destination and choose *Restore*, or run
 `homelab backup restore-stack <destination> <snapshot>`. By default only the
-data comes back: the stack stops, its folders are restored into a fresh
-subvolume (a fresh folder on `/var`), and it starts again. Two options add
+data comes back: the stack stops, its directories are restored into a fresh
+subvolume (a fresh directory on `/var`), and it starts again. Two options add
 more:
 
 - *Restore Settings* (`--restore-settings`) also restores the variables,
-  links, added folders and egress.
+  links, added directories and Outbound Access rules.
 - *Restore Version* (`--restore-version`) also puts the stack back on the
   backup's commit and nixpkgs revision.
 
 Data from a newer commit of the stack than the one installed is refused
-unless *Restore Version* is ticked, because an older stack may not read it.
+unless *Restore Version* is enabled, because an older stack may not read it.
 
 The stack's state before the restore is kept as `<name>.old`. The stack page
 shows "Previous copy from <date>, <size>" with *Swap Back* and *Remove*. A
 stack with a previous copy can't be restored again until the copy is swapped
 back or removed. If the restore fails, the old state stays in place.
 
-## Restoring a custom path by hand
+## Restoring a custom directory by hand
 
-A custom path is a folder outside every stack. The dashboard lists its
-snapshots but doesn't restore them. Restore one with restic over SSH, as
+A custom directory is a directory outside every stack. The dashboard lists
+its snapshots but doesn't restore them. Restore one with restic over SSH, as
 root. Load the destination's kit into the shell, find the snapshot and
-restore it to a new folder:
+restore it to a new directory:
 
 ```bash
 set -a; . ./recovery-kit.txt; set +a
@@ -161,11 +163,12 @@ repository holds more than one server, add `--host <server-id>` (from
 
 ## Versions
 
-A server restores backups written by the same or an older core. A
-`stack.json` or server snapshot from a newer core, or a stack whose manifest
-needs a newer core, is refused with "Update this server to core X.Y.Z or
-later first". A new server installed from an older image updates core first
-(Settings, or `homelab update core`), then restores.
+A server restores backups written by the same or an older Live Extension
+Version. A `stack.json` or server snapshot from a newer Live Extension, or a
+stack whose manifest needs a newer Live Extension, is refused until you
+update the Live Extension to that version or later. A new server installed
+from an older OS Image updates its Live Extension first (Settings › Updates,
+or `homelab update core`), then restores.
 
 ## One live server per repository
 

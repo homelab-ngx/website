@@ -12,7 +12,7 @@ export default defineConfig({
     starlight({
       title: "homelab-ngx",
       description:
-        "The home server OS built on bcachefs: an immutable Arch image and services you declare in Nix.",
+        "The home server OS built on bcachefs: an immutable Arch OS Image and services you declare in Nix.",
       logo: { src: "./public/favicon.svg" },
       favicon: "/favicon.svg",
       social: [
@@ -38,7 +38,7 @@ export default defineConfig({
           label: "Stacks",
           items: [
             { label: "Add a stack", slug: "docs/stacks/add" },
-            { label: "Stack catalogue", slug: "docs/stacks/catalogue" },
+            { label: "Marketplace stacks", slug: "docs/stacks/catalogue" },
             { label: "Write your own stack", slug: "docs/stacks/write-your-own" },
           ],
         },

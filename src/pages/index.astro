@@ -36,7 +36,7 @@ const version = await latestRelease();
 
 const title = "homelab-ngx: the home server OS built on bcachefs";
 const description =
-  "An immutable, reproducible Arch image. Services you declare in Nix. Backups you can restore in a click. Free and open source under MIT.";
+  "An immutable, reproducible Arch OS Image. Services you declare in Nix. Backups you can restore in a click. Free and open source under MIT.";
 ---
 <!doctype html>
 <html lang="en">
@@ -77,7 +77,7 @@ const description =
   </div>
   <h1>The home server OS built on <em>bcachefs</em>.</h1>
   <p class="sub">
-    <span>An immutable, reproducible Arch image.</span>
+    <span>An immutable, reproducible Arch OS Image.</span>
     <span>Services you declare in Nix.</span>
     <span>Backups you can restore in a click.</span>
   </p>
@@ -106,17 +106,17 @@ const description =
   <div class="feature">
     <div class="text">
       <p class="eyebrow">The host</p>
-      <h2>An immutable, reproducible, signed image</h2>
-      <p>The OS is a read-only Arch image in two slots. The same tag builds the same image, bit for bit. The host checks a release's signature before it stages it, and goes back to the other slot if the new image fails to boot three times.</p>
+      <h2>An immutable, reproducible, signed OS Image</h2>
+      <p>The OS Image is a read-only Arch root in two slots, paired with a Live Extension for the daemon, dashboard, CLI and Caddy. The same tag builds the same OS Image, bit for bit. The host checks a release's signature before staging it, updates a compatible Live Extension without rebooting, and falls back to the previous OS Image slot if a new boot fails three times.</p>
       <a class="more" href="/docs/updates/">Read about updates →</a>
     </div>
-    <div class="pic ab" role="img" aria-label="Two image slots. Slot A runs v0.7.13, slot B holds v0.7.14 with a verified signature. If B fails to boot three times, the host starts A again.">
+    <div class="pic ab" role="img" aria-label="Two OS Image slots. Slot A runs v0.7.13, slot B holds v0.7.14 with a verified signature. If B fails to boot three times, the host starts A again.">
       <div class="slots">
-        <div class="slot active"><span class="tag">Running</span><b>Slot A</b>
-          <div class="row"><span>Image</span><span class="mono">v0.7.13</span></div>
+        <div class="slot active"><span class="tag">Active</span><b>Slot A</b>
+          <div class="row"><span>OS Image</span><span class="mono">v0.7.13</span></div>
           <div class="row"><span>Root</span><span class="mono">read-only</span></div></div>
         <div class="slot"><span class="tag">Staged</span><b>Slot B</b>
-          <div class="row"><span>Image</span><span class="mono">v0.7.14</span></div>
+          <div class="row"><span>OS Image</span><span class="mono">v0.7.14</span></div>
           <div class="row"><span>Signature</span><span class="mono">verified</span></div></div>
       </div>
       <div class="flow"><span class="step">Reboot into B</span><span class="arrow">→</span><span class="step bad">Fails to boot 3×</span><span class="arrow">→</span><span class="step">Back on A</span></div>
@@ -128,7 +128,7 @@ const description =
       <p class="eyebrow">Services</p>
       <h2>Stacks, declared in Nix</h2>
       <p>Every service is a stack: a git repo with a flake and a manifest, run as its own NixOS system in a container. Each stack updates and rolls back on its own, and the host is not touched.</p>
-      <a class="more" href="/docs/stacks/catalogue/">Browse the stack catalogue →</a>
+      <a class="more" href="/docs/stacks/catalogue/">Browse marketplace stacks →</a>
     </div>
     <div class="pic"><Shot light={stackLight} dark={stackDark} alt="A stack's page: its services, controls and details" /></div>
   </div>
@@ -147,7 +147,7 @@ const description =
     <div class="text">
       <p class="eyebrow">Monitoring</p>
       <h2>See what needs you</h2>
-      <p>The overview shows problems and pending work first. Every array is checked every 6 hours, each stack keeps its logs, and alerts go out through ntfy or a webhook.</p>
+      <p>The Overview shows problems and pending work first. Every array is checked every 6 hours, each stack keeps its logs, and notifications go out through ntfy or a webhook.</p>
       <a class="more" href="/docs/storage/#when-the-array-is-missing-or-read-only">Read about health checks →</a>
     </div>
     <div class="pic"><Shot light={overviewLight} dark={overviewDark} alt="The overview page with a problem waiting" /></div>
@@ -167,14 +167,14 @@ const description =
     <div class="table-wrap"><table>
       <thead><tr><th scope="col"><span class="sr">Topic</span></th><th scope="col" class="us">homelab-ngx</th><th scope="col">Unraid</th><th scope="col">TrueNAS Community Edition</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Licence</th><td class="us">Free. All of it MIT</td><td>Paid per server, closed source</td><td>Free. Open core: some parts are for TrueNAS Enterprise only</td></tr>
-        <tr><th scope="row">Paid tier or key</th><td class="us">None</td><td>A licence key for each server</td><td>Enterprise features behind a key</td></tr>
+        <tr><th scope="row">License</th><td class="us">Free. All of it MIT</td><td>Paid per server, closed source</td><td>Free. Open core: some parts are for TrueNAS Enterprise only</td></tr>
+        <tr><th scope="row">Paid tier or key</th><td class="us">None</td><td>A license key for each server</td><td>Enterprise features behind a key</td></tr>
         <tr><th scope="row">Filesystem</th><td class="us">bcachefs</td><td>The Unraid array (XFS, btrfs or ZFS disks), btrfs or ZFS pools</td><td>ZFS</td></tr>
         <tr><th scope="row">Services</th><td class="us">Nix stacks, each its own NixOS container</td><td>Docker containers and VMs</td><td>Docker apps and VMs</td></tr>
       </tbody>
     </table></div>
     <p class="ahead">Where they are ahead: both manage arrays and shares from the web UI with years of use behind them, and both serve NFS, which homelab-ngx does not. SMB shares come from the Samba stack.</p>
-    <div class="free"><strong>Free and open source, all of it.</strong><p>MIT licensed. No licence key, no paid tier, no enterprise edition.</p></div>
+    <div class="free"><strong>Free and open source, all of it.</strong><p>MIT licensed. No license key, no paid tier, no enterprise edition.</p></div>
   </div>
 </section>
 
@@ -185,7 +185,7 @@ const description =
     <div class="steps">
       <div class="step-card"><div class="n">01</div><h3>Write the installer</h3><p>Download it and write it to a USB stick of 8 GB or more.</p></div>
       <div class="step-card"><div class="n">02</div><h3>Boot the server</h3><p>Boot from the stick and open the address its console prints, from another device.</p></div>
-      <div class="step-card"><div class="n">03</div><h3>Install</h3><p>Pick a disk, set the host name and network, install and restart. Then open <code>&lt;hostname&gt;.local</code>.</p></div>
+      <div class="step-card"><div class="n">03</div><h3>Install</h3><p>Pick a disk, set the host name and network, install and reboot. Then open <code>&lt;hostname&gt;.local</code>.</p></div>
     </div>
     <div class="cta left"><a class="btn btn-primary" href={installer}>Download the installer</a><a class="btn btn-ghost" href="/docs/install/">Read the install guide</a></div>
     <p class="req">x86_64 with UEFI, Secure Boot off · a 64 GB disk · 4 GB of RAM</p>
@@ -199,7 +199,7 @@ const description =
     <a href="/docs/">Docs</a>
     <a href={`${repo}/releases`}>Releases</a>
     <a href={repo}>GitHub</a>
-    <a href={`${repo}/blob/main/LICENSE`}>Licence</a>
+    <a href={`${repo}/blob/main/LICENSE`}>License</a>
   </div>
 </footer>
 

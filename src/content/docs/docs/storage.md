@@ -1,6 +1,6 @@
 ---
 title: Storage
-description: bcachefs Pools and Caches, the app-data folder, health checks, and moving a stack by hand.
+description: bcachefs Pools and Caches, the app-data directory, health checks, and moving a stack by hand.
 ---
 
 The host keeps its data on bcachefs arrays. An array is one bcachefs
@@ -13,18 +13,18 @@ The role sets an array's defaults and where the Storage page lists it. It
 restricts nothing: a stack's state can live on a Pool, and a path variable
 can point into a Cache.
 
-The system disk holds the image and `/var`. Boot, SSH, Tailscale and the
+The system disk holds the OS Image and `/var`. Boot, SSH, Tailscale and the
 dashboard need only the system disk, so a broken array stops the stacks on
 it and nothing else.
 
-## bcachefs in the image
+## bcachefs in the OS Image
 
-bcachefs is not in the mainline Linux kernel. The image builds it as an
-out-of-tree module, from the `bcachefs-dkms` package, against the
-image's one kernel, and ships it with `bcachefs-tools`. The image build
+bcachefs is not in the mainline Linux kernel. The OS Image builds it as an
+out-of-tree module, from the `bcachefs-dkms` package, against the OS
+Image's one kernel, and ships it with `bcachefs-tools`. The OS Image build
 fails when the module is missing for that kernel, so a release never ships
-a kernel without it. A new bcachefs version reaches the host with
-the next image.
+a kernel without it. A new bcachefs version reaches the host with the next
+OS Image.
 
 ## Caches and Pools
 
@@ -45,18 +45,18 @@ An HDD in a Cache and a Pool with 1 copy get a warning, and are not
 refused. With 1 copy, a failed disk loses the array, and its backups are
 what you restore from.
 
-### Mount paths and labels
+### Mount points and labels
 
-An array's mount path comes from its role and the lowest free number:
+An array's mount point comes from its role and the lowest free number:
 `/pool`, `/pool2` … `/pool9`, and `/cache`, `/cache2` … `/cache9`. It never
-changes. The image ships these 18 folders on its read-only root, so a tenth
-array of a role is refused (`no_mount_point`). While an array is not
-mounted, its folder is on the read-only root, and nothing can write there.
+changes. The OS Image ships these 18 directories on its read-only root, so a
+tenth array of a role is refused (`no_mount_point`). While an array is not
+mounted, its directory is on the read-only root, and nothing can write there.
 
 Each array also has a label, "Pool", "Pool 2" or "Cache" unless you give
 one. The label is for display only and can be changed at any time
 (`homelab storage rename <array> <label>`). Path variables, backups and
-the file browser use the mount path.
+the file browser use the mount point.
 
 The daemon mounts an array itself, by its filesystem UUID, so a disk that
 changes its device name doesn't matter. systemd can't mount a bcachefs that
@@ -99,47 +99,48 @@ browser. It is for copying files in a terminal and for restores from the
 command line.
 
 It never holds a stack's data. It can't be a member of an array while it
-holds that filesystem, and it can't be the app-data folder. A path variable
+holds that filesystem, and it can't be the app-data directory. A path variable
 can't point into it. A path variable that already pointed there keeps
 working, and raises the warning `stack-path-on-partition:<stack>` until you
 change it.
 
-## The app-data folder
+## The app-data directory
 
-A stack's state is its whole folder: `root/` (the container's tree, its
+A stack's state is its whole directory: `root/` (the container's tree, its
 `/var/lib` and its journal), `variables.age` and `net/`. The app-data
-folder is where new stacks keep it, one bcachefs subvolume per stack:
+directory is where new stacks keep it, one bcachefs subvolume per stack:
 
 ```
-/cache/appdata/            a plain folder
+/cache/appdata/            a plain directory
 /cache/appdata/<stack>/    a subvolume: root/, variables.age, net/
 ```
 
 The installer sets it by default. When at least 64 GiB of the system disk
 is left after a 128 GiB `/var`, its plan step offers **Split the System
 Disk**, which is picked first. The rest of the disk becomes a partition
-that the daemon formats as a Cache labelled "Cache" at its first start. It
-mounts it at `/cache` and sets the folder to `/cache/appdata` before any
+that the daemon formats as a Cache labeled "Cache" at its first start. It
+mounts it at `/cache` and sets the directory to `/cache/appdata` before any
 stack starts. **Keep Everything on the System** gives `/var` the whole disk,
 as before. If the first-start step fails, app data stays on `/var` and
 `appdata-on-system` names the error.
 
 On a host without the split, set it on the Storage page with **Set Up**, or
-with `homelab storage appdata set <array> [folder]`. The folder defaults to
-`appdata`. Set Up suggests a Cache, then a Pool when there is no Cache.
+with `homelab storage appdata set <array> [directory]`. The directory
+defaults to `appdata`. Set Up suggests a Cache, then a Pool when there is no
+Cache.
 
-The folder applies to stacks added after it is set. A stack added before
+The directory applies to stacks added after it is set. A stack added before
 keeps its state in `/var/lib/homelab/appdata/stacks/<stack>` until you
 move it by hand (see [Moving a stack](#moving-a-stack)). While any stack is
-there, the host raises the info problem `appdata-on-system`, and the
-Storage page counts those stacks.
+there, the host raises the informational problem `appdata-on-system`, and
+the Storage page counts those stacks.
 
 ### How the daemon finds a stack's state
 
 The daemon doesn't record where a stack's state is. Each time it needs it,
 it looks in two places and takes the first that exists:
 
-1. `/<app-data folder>/<stack>`, such as `/cache/appdata/immich`;
+1. `/<app-data directory>/<stack>`, such as `/cache/appdata/immich`;
 2. `/var/lib/homelab/appdata/stacks/<stack>`.
 
 Only the stack's exact name matches, so a copy renamed to `<stack>.old` is
@@ -147,14 +148,14 @@ never used. `homelab stacks show <stack>` prints the path it found.
 
 State is made only when a stack is added. A stack whose state is found
 nowhere doesn't start and raises `stack-state-missing:<stack>`. It is never
-given a new, empty folder.
+given a new, empty directory.
 
 ### When the array is missing or read-only
 
 A stack whose state is on an array that didn't mount at boot waits, and
 shows **Waiting for `<array>`**. When the array mounts later, the waiting
-stacks that start at boot start. Stacks on `/var` and on other arrays start
-as usual.
+stacks that have Autostart enabled start. Stacks on `/var` and on other
+arrays start as usual.
 
 When an array goes read-only after an error, the daemon stops the stacks
 whose state is on it and raises `storage-readonly:<array>`. It doesn't
@@ -166,7 +167,7 @@ While a stack's state can't be read, a call that needs `variables.age` or
 The daemon also checks every array's health, every 6 hours by default and
 at once when a mount changes. It raises `storage-missing`,
 `storage-readonly`, `storage-degraded`, `storage-errors`, `storage-io` and
-`storage-full` (a warning at 90 %, bad at 97 %), each also a notification. Settings › Storage sets how often it checks, from
+`storage-full` (a warning at 90 %, an error at 97 %), each also a notification. Settings › Storage sets how often it checks, from
 1 to 24 hours, and how long an error or I/O warning stays after its counter
 last rose, 1 day by default. A check reads every array's superblock, which
 can wake a sleeping disk.
@@ -186,7 +187,7 @@ Backups are in [Backups](/docs/backups/).
 
 The product doesn't move a stack's state. You move it by hand, over SSH as
 root, and the daemon finds it at its new place. These steps move `immich`
-from `/var` to the app-data folder `/cache/appdata`:
+from `/var` to the app-data directory `/cache/appdata`:
 
 1. Stop the stack: `homelab stacks stop immich`.
 2. Make its subvolume: `bcachefs subvolume create /cache/appdata/immich`.
@@ -208,21 +209,21 @@ To undo it, stop the stack, rename `/cache/appdata/immich` to
 `immich.new`, rename `immich.old` back to `immich`, and start the stack.
 
 Make the target with `bcachefs subvolume create`, not `mkdir`. A stack in a
-plain folder still runs, but its backup snapshots the whole subvolume that
-holds the folder.
+plain directory still runs, but its backup snapshots the whole subvolume
+that holds the directory.
 
-### Changing the app-data folder
+### Changing the app-data directory
 
-The daemon only looks in the current app-data folder, so moving a stack to
-another array means changing the folder for every stack in it. While any
-stack has its state in the current folder, changing it is refused
+The daemon only looks in the current app-data directory, so moving a stack
+to another array means changing the directory for every stack in it. While
+any stack has its state in the current directory, changing it is refused
 (`appdata_in_use`, naming those stacks). To change it from
 `/cache/appdata` to `/cache2/appdata`:
 
 1. Stop every stack in `/cache/appdata`.
 2. Make each one's subvolume in `/cache2/appdata`, and copy it with the
    rsync line above.
-3. Rename the old folder: `mv /cache/appdata /cache/appdata.old`. The
+3. Rename the old directory: `mv /cache/appdata /cache/appdata.old`. The
    stacks now raise `stack-state-missing` until the next step.
 4. Change the setting: `homelab storage appdata set /cache2`.
 5. Start the stacks and check them.
@@ -230,4 +231,4 @@ stack has its state in the current folder, changing it is refused
 
 To undo it before you delete anything, stop the stacks and rename
 `/cache2/appdata` to `appdata.new`. Then rename `/cache/appdata.old` back,
-set the folder to `/cache` again, and start the stacks.
+set the directory to `/cache` again, and start the stacks.

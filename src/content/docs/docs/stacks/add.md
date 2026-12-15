@@ -14,12 +14,11 @@ The Add Stack page searches the apps of every marketplace the host knows.
 A marketplace is a public repo that lists stacks. The host starts with
 [`homelab-ngx/marketplace`](https://github.com/homelab-ngx/marketplace),
 and you can add others. A few of its stacks are in the
-[catalogue](/docs/stacks/catalogue/).
+[marketplace stacks](/docs/stacks/catalogue/).
 
 ## By URL
 
-Paste the repo on the Add Stack page, as a GitHub page or a flake
-reference:
+Paste the repo on the Add Stack page, as a GitHub URL or a stack source:
 
 ```text
 https://github.com/homelab-ngx/stack-immich
@@ -28,7 +27,7 @@ git+https://codeberg.org/someone/stack-x?ref=stable
 github:owner/repo?dir=stacks/immich
 ```
 
-The last form adds a stack from a folder of a repo that holds several.
+The last form adds a stack from a directory in a repo that holds several.
 For a private repo, the Add Stack page shows the host's public deploy key
 to add to the repo.
 
@@ -39,7 +38,7 @@ lists what it asks for, and the Add Stack page shows each one:
 
 - a route: a hostname that Caddy serves over HTTPS to a port in the stack;
 - a port forwarded from the host;
-- a storage path, such as a folder on a Pool;
+- a storage path, such as a directory on a Pool;
 - the GPU;
 - running containers, with Podman, for a service that only ships an OCI
   image;
