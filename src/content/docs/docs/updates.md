@@ -3,7 +3,7 @@ title: Updates
 description: How the OS Image and the Live Extension update, how their versions work, what is checked first, and what happens when an update fails.
 ---
 
-A **Release**, such as `v0.7.17`, is a published distribution. A Release can
+A **Release**, such as `v0.7.18`, is a published distribution. A Release can
 include an **OS Image**, a **Live Extension**, or both. A Release can also
 reuse an earlier OS Image.
 
@@ -57,10 +57,13 @@ The same tag builds the same OS Image, bit for bit.
 ```bash
 homelab update status     # show active and staged OS Image and Live Extension versions
 homelab update download   # check for a newer release and stage it without installing
-homelab update core       # apply the newest staged Live Extension without rebooting
+homelab update extension  # apply the newest staged Live Extension without rebooting
 homelab update image      # install the newest staged OS Image into the inactive slot
 homelab update image --reboot 03:30
 ```
+
+`homelab update core` still works as a compatibility alias for
+`homelab update extension`.
 
 `homelab update image` installs the OS Image into the inactive slot. The
 host boots it at the next reboot, or at the time that `--reboot` gives. The

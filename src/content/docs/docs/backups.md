@@ -148,8 +148,9 @@ commit, unless operators tick *Restore Version* for that stack. An older stack m
 
 The host keeps the stack state before the restore as `<name>.old`. The
 stack page shows "Previous copy from <date>, <size>" with *Swap Back*
-and *Remove*. Operators cannot restore a stack again while it has a
-previous copy. Operators must swap that copy back or remove it first.
+and *Delete*. Selecting *Delete* opens *Delete Previous Copy* to confirm
+permanent deletion. Operators cannot restore a stack again while it has a
+previous copy. Operators must swap that copy back or delete it first.
 If the restore fails, the old state stays in place.
 
 ## Restoring a custom directory by hand
@@ -182,7 +183,8 @@ also refuses a stack whose manifest needs a newer Live Extension. The
 refusal message is "Update this server to Live Extension X.Y.Z or
 later first". A new server installed from an older OS Image updates
 its Live Extension first. Operators use Settings › Updates for that
-update, or operators run `homelab update core`. The new server then
+update, or operators run `homelab update extension`. The `homelab update core`
+command still works as an alias. The new server then
 restores the backup.
 
 ## One live server per repository

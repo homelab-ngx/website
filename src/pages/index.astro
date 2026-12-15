@@ -110,13 +110,13 @@ const description =
       <p>The OS Image is a read-only Arch root in two slots, paired with a Live Extension for the daemon, dashboard, CLI and Caddy. The same tag builds the same OS Image, bit for bit. The host checks a release's signature before staging it, updates a compatible Live Extension without rebooting, and falls back to the previous OS Image slot if a new boot fails three times.</p>
       <a class="more" href="/docs/updates/">Read about updates →</a>
     </div>
-    <div class="pic ab" role="img" aria-label="Two OS Image slots. Slot A runs v0.7.13, slot B holds v0.7.14 with a verified signature. If B fails to boot three times, the host starts A again.">
+    <div class="pic ab" role="img" aria-label="Two OS Image slots. Slot A runs v0.7.17, slot B holds v0.7.18 with a verified signature. If B fails to boot three times, the host starts A again.">
       <div class="slots">
         <div class="slot active"><span class="tag">Active</span><b>Slot A</b>
-          <div class="row"><span>OS Image</span><span class="mono">v0.7.13</span></div>
+          <div class="row"><span>OS Image</span><span class="mono">v0.7.17</span></div>
           <div class="row"><span>Root</span><span class="mono">read-only</span></div></div>
         <div class="slot"><span class="tag">Staged</span><b>Slot B</b>
-          <div class="row"><span>OS Image</span><span class="mono">v0.7.14</span></div>
+          <div class="row"><span>OS Image</span><span class="mono">v0.7.18</span></div>
           <div class="row"><span>Signature</span><span class="mono">verified</span></div></div>
       </div>
       <div class="flow"><span class="step">Reboot into B</span><span class="arrow">→</span><span class="step bad">Fails to boot 3×</span><span class="arrow">→</span><span class="step">Back on A</span></div>

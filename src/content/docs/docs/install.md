@@ -47,7 +47,7 @@ repository, at
 [`apps/core/internal/sysupdates/release-signing.asc`](https://github.com/homelab-ngx/homelab-ngx/blob/main/apps/core/internal/sysupdates/release-signing.asc).
 
 ```bash
-v=0.7.17
+v=0.7.18
 curl -fLO https://dl.homelab-ngx.com/$v/homelab-ngx_$v.img
 curl -fLO https://dl.homelab-ngx.com/$v/SHA256SUMS -O https://dl.homelab-ngx.com/$v/SHA256SUMS.gpg
 curl -fL https://raw.githubusercontent.com/homelab-ngx/homelab-ngx/v$v/apps/core/internal/sysupdates/release-signing.asc | gpg --import
