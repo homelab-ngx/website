@@ -8,7 +8,7 @@ export default defineConfig({
   site: "https://homelab-ngx.com",
   trailingSlash: "always",
   integrations: [
-    sitemap({ filter: (page) => !new URL(page).pathname.startsWith("/docs2/") }),
+    sitemap(),
     starlight({
       title: "homelab-ngx",
       description:

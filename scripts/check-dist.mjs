@@ -35,19 +35,13 @@ const validate = new Ajv({ strict: false, allErrors: true }).compile(schema);
 const manifest = JSON.parse(readFileSync("examples/minimal-stack/homelab-stack.json", "utf8"));
 if (!validate(manifest)) fail(`examples/minimal-stack/homelab-stack.json: ${JSON.stringify(validate.errors)}`);
 
-// The trial has the same routes, but stays out of normal navigation and search.
-const docs = ["", "install", "stacks/add", "stacks/catalogue", "stacks/write-your-own", "storage", "backups", "updates", "reference"];
-for (const page of docs) {
-  const original = `dist/docs/${page ? `${page}/` : ""}index.html`;
-  const trial = `dist/docs2/${page ? `${page}/` : ""}index.html`;
-  if (!existsSync(trial)) { fail(`${trial} is missing`); continue; }
-  const html = readFileSync(trial, "utf8");
-  if (!/name="robots" content="noindex, nofollow"/.test(html)) fail(`${trial} lacks noindex`);
-  if (/href="\/docs(?:\/|")/.test(html)) fail(`${trial} links to the original docs`);
-  if (existsSync(original) && /href="\/docs2(?:\/|")/.test(readFileSync(original, "utf8"))) fail(`${original} links to the trial`);
+// There is no docs2 draft; nothing may link to it or include it.
+if (existsSync("dist/docs2")) fail("dist/docs2 exists");
+for (const page of ["docs/index.html", "docs/storage/index.html", "docs/backups/index.html"]) {
+  if (/href="\/docs2(?:\/|")/.test(readFileSync(`dist/${page}`, "utf8"))) fail(`${page} links to docs2`);
 }
-if (/href="\/docs2(?:\/|")/.test(readFileSync("dist/index.html", "utf8"))) fail("home links to the trial");
-if (readFileSync("dist/sitemap-0.xml", "utf8").includes("/docs2/")) fail("sitemap includes the trial");
+if (/href="\/docs2(?:\/|")/.test(readFileSync("dist/index.html", "utf8"))) fail("home links to docs2");
+if (readFileSync("dist/sitemap-0.xml", "utf8").includes("/docs2/")) fail("sitemap includes docs2");
 for (const name of readdirSync("dist/pagefind/fragment")) {
   const data = gunzipSync(readFileSync(`dist/pagefind/fragment/${name}`)).toString();
   const fragment = JSON.parse(data.slice(data.indexOf("{")));
