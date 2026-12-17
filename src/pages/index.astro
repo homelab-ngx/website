@@ -56,7 +56,7 @@ const description =
 <body>
 <header id="top">
   <div class="wrap nav">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28" />homelab-ngx</a>
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span>homelab<span class="ngx">-ngx</span></span></a>
     <nav class="links" aria-label="Main">
       <a href="#features">Features</a>
       <a href="#compare">Compare</a>
@@ -241,6 +241,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
 header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:28px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--fg);text-decoration:none;margin-right:auto}
+.brand .ngx{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.72em;font-weight:500;color:var(--muted);margin-left:3px}
 .links{display:flex;gap:24px}
 .links a{color:var(--muted);text-decoration:none;font-weight:500;font-size:15px}
 .links a:hover{color:var(--fg)}
